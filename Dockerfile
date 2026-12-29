@@ -1,20 +1,14 @@
-# Use an official Node.js LTS image
-FROM node:20-alpine
+FROM node:24-alpine
 
-# Set working directory inside the container
 WORKDIR /app
 
-# Copy package files first (better Docker layer caching)
+ENV NODE_ENV=production
+
 COPY package*.json ./
+RUN npm ci --omit=dev
 
-# Install dependencies
-RUN npm install --production
+COPY --chown=node:node . .
 
-# Copy the rest of the application code
-COPY . .
+USER node
 
-# Expose the port (optional but good practice)
-EXPOSE 3005
-
-# Start the bot
 CMD ["npm", "start"]

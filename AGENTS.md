@@ -9,10 +9,10 @@ Preserve existing behavior, keep the application maintainable and secure, and pr
 
 ## Technology Stack
 
-- Node.js 20 (current Docker baseline)
+- Node.js 24 LTS (Docker baseline)
 - JavaScript with CommonJS (Node.js default for the supplied package.json)
-- @slack/bolt ^4.1.1
-- dotenv ^16.4.7
+- @slack/bolt ^4.7.3
+- dotenv ^16.6.1
 - npm and Docker Compose
 - MIT license
 
@@ -111,11 +111,11 @@ The existing `npm test` script is a failing placeholder, not a working test suit
 
 Current configuration:
 
-- Base image: node:20-alpine
+- Base image: node:24-alpine
 - Working directory: /app
-- Dependency installation: npm install --production
+- Dependency installation: npm ci --omit=dev
 - Startup command: npm start
-- Declared container port: 3005
+- Transport: Slack Socket Mode; no inbound container port is published
 - Compose service and container name: slack-bot
 - Restart policy: unless-stopped
 - Environment file: .env
@@ -138,11 +138,10 @@ docker compose stop slack-bot
 - Do not print resolved Compose configuration or container environment values containing secrets.
 - Verify .dockerignore excludes .env, secret files, node_modules and .git before building. COPY . . must not embed credentials in the image.
 - Preserve runtime environment injection through Compose env_file.
-- EXPOSE is metadata, not a firewall. The current published port binds to host interfaces by default; inspect transport and networking requirements before recommending changes.
+- EXPOSE is metadata, not a firewall. If publishing an HTTP-mode service, inspect the bind behavior and transport requirements before changing ports.
 - Socket Mode generally needs no inbound published port for Slack events. HTTP mode requires a reachable, authenticated receiver; do not remove or expose ports without confirming the architecture.
 - Keep the runtime and container listening port aligned if HTTP mode is used.
-- Prefer reproducible npm ci --omit=dev builds when a valid lockfile exists, but do not change the Dockerfile without approval.
-- Recommend removing the obsolete Compose version field and upgrading the unsupported Node.js runtime as separate maintenance tasks.
+- Prefer reproducible `npm ci --omit=dev` builds when a valid lockfile exists.
 - Avoid destructive Docker prune commands and unrelated changes to shared VPS services.
 
 ## Dependency Management
